@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Planet Lingua</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Exo+2:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--space:#050d1a;--deep:#0a1628;--panel:#0e1f3a;--border:#1a3a6e;--accent:#00d4ff;--accent2:#7c3aed;--accent3:#10b981;--warn:#f59e0b;--danger:#ef4444;--gold:#fbbf24;--text:#e2e8f0;--muted:#64748b;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--space);color:var(--text);font-family:'Exo 2',sans-serif;min-height:100vh;}
+.screen{display:none;min-height:100vh;align-items:center;justify-content:center;flex-direction:column;padding:2rem;}
+.screen.active{display:flex;}
+/* LOGIN */
+#login-screen{background:radial-gradient(ellipse at center top,rgba(0,212,255,0.08) 0%,transparent 60%);}
+.planet-header{text-align:center;margin-bottom:2rem;}
+.planet-icon{width:80px;height:80px;background:rgba(0,212,255,0.1);border:1px solid var(--accent);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;font-size:2.5rem;}
+.game-title{font-family:'Orbitron',monospace;font-size:2.4rem;font-weight:900;color:var(--accent);letter-spacing:2px;}
+.tagline{font-size:0.85rem;color:var(--muted);margin-top:0.4rem;letter-spacing:1px;text-transform:uppercase;}
+.login-card{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:2rem;width:100%;max-width:420px;}
+.login-card h2{font-family:'Orbitron',monospace;font-size:0.8rem;letter-spacing:3px;color:var(--accent);margin-bottom:1.5rem;text-transform:uppercase;}
+.field{margin-bottom:1rem;}
+.field label{display:block;font-size:0.75rem;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-bottom:0.4rem;}
+.field input,.field select{width:100%;background:var(--deep);border:1px solid var(--border);border-radius:8px;padding:0.7rem 1rem;color:var(--text);font-family:'Exo 2',sans-serif;font-size:0.95rem;outline:none;}
+.field input:focus,.field select:focus{border-color:var(--accent);}
+.field select option{background:var(--deep);}
+.btn{width:100%;padding:0.85rem;background:rgba(0,212,255,0.1);border:1px solid var(--accent);border-radius:8px;color:var(--accent);font-family:'Orbitron',monospace;font-size:0.8rem;letter-spacing:2px;cursor:pointer;transition:all 0.2s;text-transform:uppercase;margin-top:0.5rem;}
+.btn:hover{background:rgba(0,212,255,0.2);}
+.btn-green{border-color:var(--accent3);color:var(--accent3);background:rgba(16,185,129,0.1);}
+.btn-green:hover{background:rgba(16,185,129,0.2);}
+.btn-gold{border-color:var(--gold);color:var(--gold);background:rgba(251,191,36,0.1);}
+.btn-gold:hover{background:rgba(251,191,36,0.2);}
+.btn-danger{border-color:var(--danger);color:var(--danger);background:rgba(239,68,68,0.1);}
+/* HUD */
+.hud{position:fixed;top:0;left:0;right:0;background:rgba(5,13,26,0.97);border-bottom:1px solid var(--border);padding:0.6rem 1.5rem;display:flex;align-items:center;justify-content:space-between;z-index:100;}
+.hud-title{font-family:'Orbitron',monospace;font-size:0.7rem;letter-spacing:3px;color:var(--accent);}
+.hud-stats{display:flex;gap:1.5rem;align-items:center;}
+.hud-stat{font-size:0.8rem;color:var(--muted);}
+.hud-stat span{color:var(--text);font-weight:600;}
+.lifelines{display:flex;gap:4px;}
+.life{width:14px;height:14px;background:var(--danger);border-radius:50%;display:inline-block;}
+.life.lost{background:var(--border);}
+/* LEVEL INTRO */
+.level-intro{max-width:680px;width:100%;text-align:center;padding-top:5rem;}
+.level-badge{font-family:'Orbitron',monospace;font-size:0.68rem;letter-spacing:3px;color:var(--accent);border:1px solid var(--accent);border-radius:20px;padding:0.3rem 1rem;display:inline-block;margin-bottom:1.5rem;text-transform:uppercase;}
+.level-title{font-family:'Orbitron',monospace;font-size:1.8rem;font-weight:700;margin-bottom:0.5rem;line-height:1.2;}
+.level-subtitle{color:var(--accent);font-size:1rem;margin-bottom:1.5rem;}
+.level-desc{color:var(--muted);line-height:1.7;margin-bottom:1.5rem;font-size:0.9rem;}
+.mission-list{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:1.2rem;text-align:left;margin-bottom:1.5rem;}
+.mission-list h3{font-family:'Orbitron',monospace;font-size:0.65rem;letter-spacing:2px;color:var(--accent);margin-bottom:0.8rem;text-transform:uppercase;}
+.mission-item{display:flex;align-items:center;gap:0.8rem;padding:0.4rem 0;border-bottom:1px solid var(--border);font-size:0.88rem;}
+.mission-item:last-child{border-bottom:none;}
+.mission-dot{width:6px;height:6px;background:var(--accent);border-radius:50%;flex-shrink:0;}
+.score-info{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;margin-bottom:1.5rem;}
+.score-box{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:0.8rem;text-align:center;}
+.score-box .val{font-family:'Orbitron',monospace;font-size:1.4rem;color:var(--accent);font-weight:700;}
+.score-box .lbl{font-size:0.68rem;color:var(--muted);margin-top:0.2rem;text-transform:uppercase;letter-spacing:1px;}
+/* QUESTION */
+.question-wrap{max-width:700px;width:100%;padding-top:5rem;padding-bottom:3rem;}
+.q-context{background:var(--panel);border-left:3px solid var(--accent);border-radius:8px;padding:0.7rem 1rem;font-size:0.82rem;color:var(--muted);margin-bottom:1.2rem;font-style:italic;}
+.q-number{font-family:'Orbitron',monospace;font-size:0.68rem;letter-spacing:2px;color:var(--muted);margin-bottom:0.4rem;text-transform:uppercase;}
+.q-text{font-size:1.1rem;font-weight:500;line-height:1.6;margin-bottom:1.2rem;}
+.progress-bar{height:3px;background:var(--border);border-radius:3px;margin-bottom:1.5rem;}
+.progress-fill{height:100%;background:var(--accent);border-radius:3px;transition:width 0.4s;}
+.options{display:flex;flex-direction:column;gap:0.7rem;margin-bottom:1.2rem;}
+.option{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:0.9rem 1.1rem;cursor:pointer;transition:all 0.2s;display:flex;align-items:center;gap:0.9rem;font-size:0.92rem;}
+.option:hover{border-color:var(--accent);background:rgba(0,212,255,0.05);}
+.option.correct{border-color:var(--accent3) !important;background:rgba(16,185,129,0.1) !important;}
+.option.wrong{border-color:var(--danger) !important;background:rgba(239,68,68,0.1) !important;}
+.option.disabled{pointer-events:none;}
+.option-key{font-family:'Orbitron',monospace;font-size:0.68rem;width:26px;height:26px;border:1px solid var(--border);border-radius:6px;display:flex;align-items:center;justify-content:center;flex-shrink:0;color:var(--muted);}
+.feedback-box{background:var(--panel);border-radius:10px;padding:0.9rem 1.1rem;margin-bottom:0.8rem;font-size:0.88rem;line-height:1.6;display:none;}
+.feedback-box.show{display:block;}
+.feedback-box.hint{border-left:3px solid var(--warn);}
+.feedback-box.correct-fb{border-left:3px solid var(--accent3);}
+.feedback-box.wrong-fb{border-left:3px solid var(--danger);}
+.attempt-dots{display:flex;gap:6px;margin-bottom:0.8rem;}
+.attempt-dot{width:10px;height:10px;border-radius:50%;background:var(--border);}
+.attempt-dot.used{background:var(--warn);}
+.attempt-dot.correct-dot{background:var(--accent3);}
+.score-gained{font-family:'Orbitron',monospace;font-size:0.78rem;padding:0.4rem 0.8rem;border-radius:6px;background:rgba(0,212,255,0.1);border:1px solid var(--border);color:var(--accent);text-align:center;margin-bottom:0.8rem;display:none;}
+.row-btns{display:flex;gap:1rem;}
+.row-btns .btn{flex:1;}
+/* LEVEL END */
+.level-end{max-width:580px;width:100%;text-align:center;padding-top:5rem;padding-bottom:3rem;}
+.big-score{font-family:'Orbitron',monospace;font-size:3.5rem;font-weight:900;margin:0.8rem 0;}
+.big-score.pass{color:var(--accent3);}
+.big-score.warn{color:var(--warn);}
+.big-score.fail-c{color:var(--danger);}
+.score-breakdown{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:1.2rem;margin:1.2rem 0;text-align:left;}
+.breakdown-row{display:flex;justify-content:space-between;padding:0.45rem 0;border-bottom:1px solid var(--border);font-size:0.88rem;}
+.breakdown-row:last-child{border-bottom:none;font-weight:600;}
+/* ELIMINATION */
+.elim-wrap{text-align:center;max-width:520px;}
+.elim-icon{font-size:4rem;margin-bottom:1rem;}
+.elim-title{font-family:'Orbitron',monospace;font-size:1.4rem;color:var(--danger);margin-bottom:0.5rem;}
+/* CERTIFICATE */
+#cert-screen{background:radial-gradient(ellipse at center,rgba(251,191,36,0.06) 0%,transparent 60%);}
+.cert-wrap{max-width:800px;width:100%;padding-top:2rem;padding-bottom:3rem;}
+.certificate{background:var(--panel);border:2px solid var(--gold);border-radius:20px;padding:3rem;text-align:center;position:relative;}
+.cert-corner{position:absolute;width:50px;height:50px;border-color:var(--gold);border-style:solid;opacity:0.4;}
+.cert-corner.tl{top:12px;left:12px;border-width:2px 0 0 2px;border-radius:8px 0 0 0;}
+.cert-corner.tr{top:12px;right:12px;border-width:2px 2px 0 0;border-radius:0 8px 0 0;}
+.cert-corner.bl{bottom:12px;left:12px;border-width:0 0 2px 2px;border-radius:0 0 0 8px;}
+.cert-corner.br{bottom:12px;right:12px;border-width:0 2px 2px 0;border-radius:0 0 8px 0;}
+.cert-org{font-family:'Orbitron',monospace;font-size:0.65rem;letter-spacing:4px;color:var(--gold);margin-bottom:0.5rem;text-transform:uppercase;}
+.cert-seal{width:70px;height:70px;border:2px solid var(--gold);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:1rem auto;font-size:2rem;background:rgba(251,191,36,0.05);}
+.cert-title{font-family:'Orbitron',monospace;font-size:1.6rem;color:var(--text);margin:0.5rem 0;}
+.cert-subtitle{color:var(--muted);font-size:0.88rem;margin-bottom:1.5rem;}
+.cert-name{font-family:'Orbitron',monospace;font-size:2rem;color:var(--gold);margin:0.8rem 0;font-weight:700;}
+.cert-body{color:var(--muted);line-height:1.8;margin:1rem 0 1.5rem;font-size:0.9rem;}
+.cert-scores{display:flex;gap:1rem;justify-content:center;margin:1.2rem 0;flex-wrap:wrap;}
+.cert-score-box{text-align:center;background:rgba(251,191,36,0.06);border:1px solid rgba(251,191,36,0.3);border-radius:10px;padding:0.7rem 1rem;min-width:80px;}
+.cert-score-box .val{font-family:'Orbitron',monospace;font-size:1.3rem;color:var(--gold);font-weight:700;}
+.cert-score-box .lbl{font-size:0.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-top:0.2rem;}
+.cert-date{font-size:0.8rem;color:var(--muted);margin-top:1rem;}
+.track-section{margin-top:2rem;}
+.track-label{font-family:'Orbitron',monospace;font-size:0.65rem;letter-spacing:2px;color:var(--accent);margin-bottom:1rem;text-transform:uppercase;}
+.track-table{width:100%;border-collapse:collapse;font-size:0.85rem;}
+.track-table th{background:var(--panel);border:1px solid var(--border);padding:0.55rem 0.8rem;font-family:'Orbitron',monospace;font-size:0.6rem;letter-spacing:1px;color:var(--accent);text-align:left;text-transform:uppercase;}
+.track-table td{border:1px solid var(--border);padding:0.55rem 0.8rem;background:var(--deep);}
+.pass-badge{background:rgba(16,185,129,0.15);color:var(--accent3);padding:2px 8px;border-radius:4px;font-size:0.72rem;font-family:'Orbitron',monospace;}
+.fail-badge{background:rgba(239,68,68,0.15);color:var(--danger);padding:2px 8px;border-radius:4px;font-size:0.72rem;font-family:'Orbitron',monospace;}
+.action-btns{display:flex;gap:1rem;margin-top:1.5rem;flex-wrap:wrap;}
+.action-btns .btn{flex:1;min-width:140px;}
+.warn-box{background:rgba(239,68,68,0.08);border:1px solid var(--danger);border-radius:10px;padding:0.9rem;margin-bottom:1.2rem;font-size:0.84rem;color:var(--muted);}
+#link-msg{display:none;text-align:center;color:var(--accent3);font-size:0.84rem;margin-top:0.5rem;}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen" class="screen active">
+  <div class="planet-header">
+    <div class="planet-icon">🪐</div>
+    <div class="game-title">PLANET LINGUA</div>
+    <div class="tagline">The Language Survival Protocol</div>
+  </div>
+  <div class="login-card">
+    <h2>▸ Expedition Registration</h2>
+    <div class="field"><label>Full Name</label><input type="text" id="inp-name" placeholder="Enter your name"></div>
+    <div class="field"><label>College / University</label><input type="text" id="inp-college" placeholder="Enter your institution"></div>
+    <div class="field"><label>Student ID</label><input type="text" id="inp-id" placeholder="e.g. STU2024001"></div>
+    <div class="field"><label>Year of Study</label>
+      <select id="inp-year">
+        <option value="">Select year</option>
+        <option>1st Year</option><option>2nd Year</option><option>3rd Year</option><option>4th Year</option><option>Postgraduate</option>
+      </select>
+    </div>
+    <button class="btn" id="launch-btn">▶ LAUNCH EXPEDITION</button>
+  </div>
+</div>
+
+<!-- HUD -->
+<div id="hud" style="display:none" class="hud">
+  <div class="hud-title">🪐 PLANET LINGUA</div>
+  <div class="hud-stats">
+    <div class="hud-stat">LEVEL <span id="h-level">1</span></div>
+    <div class="hud-stat">SCORE <span id="h-score">0</span></div>
+    <div class="hud-stat" id="h-lives-wrap" style="display:none">LIVES <span id="h-lives" class="lifelines"></span></div>
+    <div class="hud-stat">Q <span id="h-q">1</span></div>
+  </div>
+</div>
+
+<!-- L1 INTRO -->
+<div id="l1-intro" class="screen">
+  <div class="level-intro">
+    <div class="level-badge">Level 1 — The Arrival</div>
+    <div class="level-title">⚡ Survive the Crash</div>
+    <div class="level-subtitle">Activate survival systems through correct language</div>
+    <p class="level-desc">Your spaceship has crash-landed on Grammaris. Systems are damaged. The only way to activate survival modules is through basic language commands.</p>
+    <div class="mission-list">
+      <h3>▸ Active Missions</h3>
+      <div class="mission-item"><div class="mission-dot"></div>Power the Shelter — Parts of speech & pronouns</div>
+      <div class="mission-item"><div class="mission-dot"></div>Repair the Oxygen Unit — Tenses & articles</div>
+      <div class="mission-item"><div class="mission-dot"></div>Send a Distress Signal — Subject-verb agreement</div>
+    </div>
+    <div class="score-info">
+      <div class="score-box"><div class="val">15</div><div class="lbl">Questions</div></div>
+      <div class="score-box"><div class="val">75</div><div class="lbl">Max Score</div></div>
+      <div class="score-box"><div class="val">3</div><div class="lbl">Attempts/Q</div></div>
+    </div>
+    <button class="btn" id="start-l1-btn">▶ BEGIN SURVIVAL PROTOCOL</button>
+  </div>
+</div>
+
+<!-- QUESTION SCREEN -->
+<div id="q-screen" class="screen">
+  <div class="question-wrap">
+    <div class="progress-bar"><div class="progress-fill" id="q-prog"></div></div>
+    <div class="q-context" id="q-ctx"></div>
+    <div class="q-number" id="q-num"></div>
+    <div class="q-text" id="q-txt"></div>
+    <div class="attempt-dots" id="q-dots"></div>
+    <div id="q-opts" class="options"></div>
+    <div class="feedback-box" id="q-fb"></div>
+    <div class="score-gained" id="q-pts"></div>
+    <div class="row-btns" id="q-btns"></div>
+  </div>
+</div>
+
+<!-- L1 END -->
+<div id="l1-end" class="screen">
+  <div class="level-end">
+    <div class="level-badge">Level 1 Complete</div>
+    <div id="l1-etitle" class="level-title"></div>
+    <div id="l1-escore" class="big-score"></div>
+    <div class="score-breakdown" id="l1-ebd"></div>
+    <p style="color:var(--muted);font-size:0.88rem;margin-bottom:1.5rem">Your score becomes Power Points for Level 2.</p>
+    <button class="btn" id="go-l2-btn">▶ ENTER THE TRIAL GATE</button>
+  </div>
+</div>
+
+<!-- L2 INTRO -->
+<div id="l2-intro" class="screen">
+  <div class="level-intro">
+    <div class="level-badge">Level 2 — The Trial Gate</div>
+    <div class="level-title">🔒 Earn Your Right to Stay</div>
+    <div class="level-subtitle">Face The Gatekeeper. Only precise communicators pass.</div>
+    <p class="level-desc">Grammaris is protected by an AI called The Gatekeeper. You are no longer just surviving — you are being judged.</p>
+    <div class="mission-list">
+      <h3>▸ Gatekeeper Challenges</h3>
+      <div class="mission-item"><div class="mission-dot"></div>Rewrite messages — Active vs Passive voice</div>
+      <div class="mission-item"><div class="mission-dot"></div>Fix corrupted communications — Error correction</div>
+      <div class="mission-item"><div class="mission-dot"></div>Choose correct intent — Modals & Conditionals</div>
+    </div>
+    <div class="score-info">
+      <div class="score-box"><div class="val">10</div><div class="lbl">Questions</div></div>
+      <div class="score-box"><div class="val">50</div><div class="lbl">Max Score</div></div>
+      <div class="score-box"><div class="val">3</div><div class="lbl">Lifelines</div></div>
+    </div>
+    <div style="background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:1rem;margin-bottom:1.5rem;text-align:center">
+      <div style="font-size:0.72rem;color:var(--muted);letter-spacing:1px;text-transform:uppercase">Power Points from Level 1</div>
+      <div id="l2-power" style="font-family:'Orbitron',monospace;font-size:2rem;color:var(--warn);font-weight:700">0</div>
+    </div>
+    <button class="btn" id="start-l2-btn">▶ FACE THE GATEKEEPER</button>
+  </div>
+</div>
+
+<!-- L2 END -->
+<div id="l2-end" class="screen">
+  <div class="level-end">
+    <div class="level-badge">Level 2 Complete</div>
+    <div id="l2-etitle" class="level-title"></div>
+    <div id="l2-escore" class="big-score"></div>
+    <div class="score-breakdown" id="l2-ebd"></div>
+    <button class="btn" id="go-l3-btn">▶ ENTER THE SOCIAL NEXUS</button>
+  </div>
+</div>
+
+<!-- ELIMINATION -->
+<div id="elim-screen" class="screen">
+  <div class="elim-wrap">
+    <div class="elim-icon">🚨</div>
+    <div class="elim-title">COMMUNICATION FAILURE</div>
+    <p style="color:var(--muted);margin:1rem 0;line-height:1.7">The Gatekeeper has detected too many violations. You have been exiled.</p>
+    <p style="color:var(--warn);font-size:0.88rem;margin-bottom:2rem" id="elim-msg"></p>
+    <button class="btn btn-danger" id="elim-retry-btn">↺ RETRY LEVEL 2</button>
+  </div>
+</div>
+
+<!-- L3 INTRO -->
+<div id="l3-intro" class="screen">
+  <div class="level-intro">
+    <div class="level-badge">Level 3 — The Social Nexus</div>
+    <div class="level-title">🌆 Belong to the World</div>
+    <div class="level-subtitle">Grammar is no longer mechanical — it becomes social.</div>
+    <p class="level-desc">You've entered Grammaris City. Negotiate, build alliances, resolve conflicts, and persuade others. Every word shapes your destiny.</p>
+    <div class="mission-list">
+      <h3>▸ Social Challenges</h3>
+      <div class="mission-item"><div class="mission-dot"></div>Negotiate with citizens — Tone & politeness</div>
+      <div class="mission-item"><div class="mission-dot"></div>Build alliances — Connectors & conversation flow</div>
+      <div class="mission-item"><div class="mission-dot"></div>Resolve conflicts — Real-world communication</div>
+    </div>
+    <div class="score-info">
+      <div class="score-box"><div class="val">5</div><div class="lbl">Scenarios</div></div>
+      <div class="score-box"><div class="val">25</div><div class="lbl">Max Score</div></div>
+      <div class="score-box"><div class="val">1</div><div class="lbl">Hint/Q</div></div>
+    </div>
+    <div class="warn-box">⚠️ Warning: Wrong answers score partial marks only. Choose carefully — one attempt per question.</div>
+    <button class="btn" id="start-l3-btn">▶ ENTER THE NEXUS</button>
+  </div>
+</div>
+
+<!-- L3 END -->
+<div id="l3-end" class="screen">
+  <div class="level-end">
+    <div class="level-badge">Level 3 Complete</div>
+    <div id="l3-etitle" class="level-title"></div>
+    <div id="l3-escore" class="big-score"></div>
+    <div class="score-breakdown" id="l3-ebd"></div>
+    <p style="color:var(--muted);font-size:0.84rem;margin-bottom:1.5rem">Minimum 85% of 150 points required for Life Pass.</p>
+    <div id="l3-choice" style="display:none">
+      <p style="color:var(--accent3);font-weight:600;margin-bottom:1rem">🎉 You earned the right to choose:</p>
+      <div class="row-btns">
+        <button class="btn btn-green" id="stay-btn">🌍 Stay as Citizen</button>
+        <button class="btn" id="return-btn">🚀 Return Home</button>
+      </div>
+    </div>
+    <button class="btn" id="l3-report-btn" style="display:none">📜 View Your Report</button>
+  </div>
+</div>
+
+<!-- CERTIFICATE -->
+<div id="cert-screen" class="screen">
+  <div class="cert-wrap">
+    <div class="certificate">
+      <div class="cert-corner tl"></div><div class="cert-corner tr"></div>
+      <div class="cert-corner bl"></div><div class="cert-corner br"></div>
+      <div class="cert-org">Planet Lingua Academy · Grammaris Certified</div>
+      <div class="cert-seal" id="c-seal">🏆</div>
+      <div class="cert-title" id="c-title">CERTIFICATE OF CITIZENSHIP</div>
+      <div class="cert-subtitle">This certifies that</div>
+      <div class="cert-name" id="c-name"></div>
+      <div class="cert-body" id="c-body"></div>
+      <div class="cert-scores" id="c-scores"></div>
+      <div class="cert-date" id="c-date"></div>
+    </div>
+    <div class="track-section">
+      <div class="track-label">▸ Score Tracking Sheet</div>
+      <table class="track-table" id="c-table"></table>
+    </div>
+    <div class="action-btns">
+      <button class="btn btn-gold" id="print-btn">🖨 Print Certificate</button>
+      <button class="btn btn-green" id="share-btn">🔗 Copy Shareable Link</button>
+      <button class="btn" id="restart-btn">↺ New Expedition</button>
+    </div>
+    <div id="link-msg">✓ Link copied to clipboard!</div>
+  </div>
+</div>
+
+<script>
+var G = {
+  player: {},
+  level: 1,
+  qi: 0,
+  s1: 0, s2: 0, s3: 0,
+  attempts: 0,
+  lives: 3,
+  retries: 0,
+  qs: [],
+  t0: null
+};
+
+var Q1 = [
+  {ctx:"⚡ Power the Shelter",q:"Identify the NOUN in this survival log: 'The damaged shelter needs urgent repair.'",opts:["damaged","shelter","needs","urgent"],ans:1,h1:"A noun is a person, place, or thing.",h2:"Look for the word that names an object or location."},
+  {ctx:"⚡ Power the Shelter",q:"Which sentence uses the correct article?",opts:["I need a oxygen tank.","I need an oxygen tank.","I need the oxygen tank.","I need oxygen a tank."],ans:1,h1:"Use 'an' before words starting with a vowel sound.",h2:"'Oxygen' starts with a vowel sound (O), so it requires 'an'."},
+  {ctx:"⚡ Power the Shelter",q:"Choose the correct pronouns: '___ emergency systems are offline. ___ must reboot them.'",opts:["Our / We","We / Our","Us / We","Our / Us"],ans:0,h1:"One blank needs a possessive pronoun, the other a subject pronoun.",h2:"'Our' shows possession; 'We' is the subject performing the action."},
+  {ctx:"⚡ Power the Shelter",q:"Identify the VERB in: 'Activate the emergency power grid immediately.'",opts:["emergency","power","Activate","immediately"],ans:2,h1:"A verb is an action word.",h2:"What action is being commanded? Which word expresses it?"},
+  {ctx:"⚡ Power the Shelter",q:"Which sentence has correct subject-verb agreement?",opts:["The crew are ready for launch.","The crew is ready for launch.","The crews is ready for launch.","A crew are ready for launch."],ans:1,h1:"Collective nouns like 'crew' are treated as singular.",h2:"'The crew' as a single unit takes singular verb 'is'."},
+  {ctx:"🔧 Repair the Oxygen Unit",q:"Choose the correct PAST TENSE: 'The oxygen filter _____ completely last night.'",opts:["fail","failed","failing","has fail"],ans:1,h1:"'Last night' tells you this happened in the past.",h2:"Regular verbs form simple past by adding '-ed'."},
+  {ctx:"🔧 Repair the Oxygen Unit",q:"Select the correct FUTURE TENSE: 'By morning, the backup system _____ the main unit.'",opts:["replace","replaced","will replace","was replacing"],ans:2,h1:"'By morning' suggests something that hasn't happened yet.",h2:"Future tense uses 'will' + base verb."},
+  {ctx:"🔧 Repair the Oxygen Unit",q:"Which sentence uses PRESENT CONTINUOUS correctly?",opts:["The engineer repair the unit.","The engineer is repairing the unit.","The engineer repairs the unit now.","The engineer repairing the unit."],ans:1,h1:"Present continuous shows an action happening right now.",h2:"Present continuous = subject + am/is/are + verb-ing."},
+  {ctx:"🔧 Repair the Oxygen Unit",q:"Correct this: 'She have been monitoring the oxygen levels since morning.'",opts:["She has been monitoring the oxygen levels since morning.","She had been monitoring the oxygen levels since morning.","She is been monitoring the oxygen levels since morning.","She was been monitoring the oxygen levels since morning."],ans:0,h1:"'She' is third person singular.",h2:"With she/he/it, present perfect continuous uses 'has been'."},
+  {ctx:"🔧 Repair the Oxygen Unit",q:"Fill in: 'We need ___ new part for ___ engine.'",opts:["the / a","a / the","an / the","the / the"],ans:1,h1:"Think about whether nouns are introduced for the first time or are already known.",h2:"'A new part' — introducing it. 'The engine' — a specific engine both speakers know."},
+  {ctx:"📡 Send Distress Signal",q:"Which is a COMPLETE SENTENCE?",opts:["Running low on fuel.","The distress beacon and the radio.","The ship is sending signals to Earth.","Signals to Earth from the ship."],ans:2,h1:"A complete sentence must have a subject and a verb.",h2:"'The ship' is the subject and 'is sending' is the verb."},
+  {ctx:"📡 Send Distress Signal",q:"Identify the ADJECTIVE in: 'Send an urgent rescue request to the nearest base.'",opts:["Send","rescue","nearest","request"],ans:2,h1:"An adjective describes or modifies a noun.",h2:"'Nearest' describes which base — it modifies the noun 'base'."},
+  {ctx:"📡 Send Distress Signal",q:"Select the correct Subject + Verb + Object structure:",opts:["Quickly the message sent the crew.","The crew sent the message quickly.","Sent the crew quickly the message.","The message the crew sent quickly."],ans:1,h1:"Standard English follows Subject-Verb-Object order.",h2:"Subject=The crew, Verb=sent, Object=the message. Adverbs come after."},
+  {ctx:"📡 Send Distress Signal",q:"Which sentence has INCORRECT subject-verb agreement?",opts:["Neither the pilot nor the crew was ready.","Everyone on board is safe.","The data shows unusual readings.","The team are working on the signal."],ans:3,h1:"'Team' as a collective noun takes a singular verb in standard English.",h2:"'The team is working' would be correct in standard international English."},
+  {ctx:"📡 Send Distress Signal",q:"Choose the sentence that uses an ADVERB correctly:",opts:["She responded quick to the emergency.","She responded quickly to the emergency.","She responded quicker to the emergency.","She responded quickest to the emergency."],ans:1,h1:"Adverbs modify verbs and usually end in '-ly'.",h2:"'Quickly' is the adverb form of 'quick', modifying the verb 'responded'."}
+];
+
+var Q2 = [
+  {ctx:"🔒 Gatekeeper: Transform the communication",q:"Rewrite in PASSIVE VOICE: 'The Gatekeeper rejected the application.'",opts:["The application was rejected by the Gatekeeper.","The application is rejected by the Gatekeeper.","The Gatekeeper was rejected by the application.","The application has rejected by the Gatekeeper."],ans:0,h1:"Passive: Object + was/were + past participle + by + agent."},
+  {ctx:"🔒 Gatekeeper: Fix corrupted communication",q:"Identify the ERROR: 'If you will study the protocols, you will pass the gate.'",opts:["No error — it is correct.","'will study' should be 'study' — present simple is used in if-clauses","'will pass' should be 'passed'","'the protocols' should be 'protocols'"],ans:1,h1:"In Type 1 conditionals, the if-clause uses present simple, not 'will'."},
+  {ctx:"🔒 Gatekeeper: Choose correct intent",q:"Select the modal expressing OBLIGATION: 'All visitors _____ register at the Nexus Gate.'",opts:["might","could","must","would"],ans:2,h1:"Which modal expresses a rule or requirement — not possibility or willingness?"},
+  {ctx:"🔒 Gatekeeper: Transform the communication",q:"Convert to ACTIVE VOICE: 'The language protocols were updated by the AI system.'",opts:["The language protocols updated the AI system.","The AI system updated the language protocols.","The AI system was updating the language protocols.","The language protocols have updated by the AI system."],ans:1,h1:"In active voice: the agent (by + noun) becomes the subject."},
+  {ctx:"🔒 Gatekeeper: Select appropriate conditional",q:"Choose the CORRECT conditional sentence:",opts:["If I would have the pass, I enter the city.","If I had the pass, I will enter the city.","If I have the pass, I will enter the city.","If I have the pass, I would enter the city."],ans:2,h1:"Type 1 conditional: If + present simple, will + base verb."},
+  {ctx:"🔒 Gatekeeper: Fix error in transmission",q:"Which sentence uses a MODAL OF ABILITY correctly?",opts:["She can to translate all alien dialects.","She can translate all alien dialects.","She cans translate all alien dialects.","She could to translate all alien dialects."],ans:1,h1:"Modal verbs are followed by the BASE form — no 'to'."},
+  {ctx:"🔒 Gatekeeper: Precise communication required",q:"Which sentence correctly uses PRESENT PERFECT tense?",opts:["The Gatekeeper already scanned your credentials.","The Gatekeeper has already scanned your credentials.","The Gatekeeper is already scanning your credentials.","The Gatekeeper had already scanned your credentials."],ans:1,h1:"Present perfect = has/have + past participle. Links past to present."},
+  {ctx:"🔒 Gatekeeper: Error correction",q:"Correct this: 'The new settlers has arrived at the gate yesterday.'",opts:["The new settlers have arrived at the gate yesterday.","The new settlers arrived at the gate yesterday.","The new settlers are arrived at the gate yesterday.","The new settlers has arrive at the gate yesterday."],ans:1,h1:"'Yesterday' indicates simple past — present perfect cannot be used with specific past time."},
+  {ctx:"🔒 Gatekeeper: Choose correct structure",q:"Select the HYPOTHETICAL (Type 2) conditional: 'I don't have a translator. I can't communicate.'",opts:["If I have a translator, I can communicate.","If I had a translator, I could communicate.","If I had a translator, I can communicate.","If I would have a translator, I could communicate."],ans:1,h1:"Type 2 conditional: If + past simple, would/could + base verb."},
+  {ctx:"🔒 Gatekeeper: Final gate test",q:"Which sentence correctly uses REPORTED SPEECH? Direct: She said, 'I will open the gate.'",opts:["She said that she will open the gate.","She said that she would open the gate.","She told that she would open the gate.","She said that she opens the gate."],ans:1,h1:"In reported speech, 'will' changes to 'would'. Use 'said that', not 'told that'."}
+];
+
+var Q3 = [
+  {ctx:"🏙️ Scene: You meet a senior Grammaris official who can give you a city pass.",q:"How do you politely ask for help from the official?",opts:["Give me the city pass. I need it now.","Could you possibly help me obtain a city pass? I would be grateful.","You must give me the city pass because I completed all the trials.","I want city pass. Please give."],ans:1,h1:"Consider tone, politeness markers, and appropriate register for authority."},
+  {ctx:"🤝 Scene: A fellow traveller is upset that you arrived before them.",q:"Which response best resolves the conflict while maintaining good communication?",opts:["That's not my problem. You should have been faster.","I understand your frustration. Perhaps we can find a solution that works for both of us.","Stop complaining. I won the trial fair and square.","Whatever. The rules say I came first."],ans:1,h1:"Good conflict resolution acknowledges feelings and proposes collaboration."},
+  {ctx:"📋 Scene: You need to convince the City Council to let your team stay permanently.",q:"Choose the most persuasive and grammatically correct opening statement:",opts:["We want to stay here. It is good planet.","Honourable Council, our team has demonstrated language proficiency and cultural respect, and we believe we can contribute meaningfully to Grammaris.","Let us stay because we like it here and we learned all grammar rules.","We are staying here. Nobody can stop us now."],ans:1,h1:"Persuasive language uses formal address, strong evidence, and respectful tone."},
+  {ctx:"🔗 Scene: You're connecting two separated groups of travellers via message.",q:"Which sentence uses CONNECTORS most effectively?",opts:["Group A is safe. Group B is safe. They should meet. The location is the North Gate.","Both Group A and Group B are safe; therefore, they should meet at the North Gate to reunite.","Group A safe and Group B safe so they go North Gate meet there.","All groups safe. Meet North Gate. Important."],ans:1,h1:"Connectors like 'therefore', 'both...and' create logical flow in communication."},
+  {ctx:"🌟 Scene: A young citizen wants to learn about Earth. You want to build a friendship.",q:"Which question best shows genuine interest and correct question form?",opts:["What you want to know about Earth?","Tell me what do you want.","What aspects of Earth culture are you most curious about? I'd love to share my experiences.","Why do you want to know about Earth?"],ans:2,h1:"A good conversation-building question is open-ended, correct, and shows warmth."}
+];
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(function(s){ s.classList.remove('active'); });
+  document.getElementById(id).classList.add('active');
+}
+
+function updateHUD() {
+  document.getElementById('h-level').textContent = G.level;
+  document.getElementById('h-score').textContent = G.s1 + G.s2 + G.s3;
+  document.getElementById('h-q').textContent = (G.qi + 1) + '/' + G.qs.length;
+  var lw = document.getElementById('h-lives-wrap');
+  if (G.level === 2) {
+    lw.style.display = 'flex';
+    var lh = document.getElementById('h-lives');
+    lh.innerHTML = '';
+    for (var i = 0; i < 3; i++) {
+      var d = document.createElement('span');
+      d.className = 'life' + (i >= G.lives ? ' lost' : '');
+      lh.appendChild(d);
+    }
+  } else {
+    lw.style.display = 'none';
+  }
+}
+
+// EVENTS
+document.getElementById('launch-btn').addEventListener('click', function() {
+  var n = document.getElementById('inp-name').value.trim();
+  var c = document.getElementById('inp-college').value.trim();
+  var i = document.getElementById('inp-id').value.trim();
+  var y = document.getElementById('inp-year').value;
+  if (!n || !c || !i || !y) { alert('Please fill all fields.'); return; }
+  G.player = {name:n, college:c, id:i, year:y};
+  G.t0 = new Date();
+  document.getElementById('hud').style.display = 'flex';
+  showScreen('l1-intro');
+});
+
+document.getElementById('start-l1-btn').addEventListener('click', function() {
+  G.level = 1; G.qi = 0; G.s1 = 0; G.qs = Q1;
+  showScreen('q-screen'); renderQ();
+});
+
+document.getElementById('go-l2-btn').addEventListener('click', function() {
+  document.getElementById('l2-power').textContent = G.s1;
+  showScreen('l2-intro');
+});
+
+document.getElementById('start-l2-btn').addEventListener('click', function() {
+  G.level = 2; G.qi = 0; G.s2 = 0; G.lives = 3; G.qs = Q2;
+  updateHUD(); showScreen('q-screen'); renderQ();
+});
+
+document.getElementById('go-l3-btn').addEventListener('click', function() {
+  showScreen('l3-intro');
+});
+
+document.getElementById('start-l3-btn').addEventListener('click', function() {
+  G.level = 3; G.qi = 0; G.s3 = 0; G.qs = Q3;
+  updateHUD(); showScreen('q-screen'); renderQ();
+});
+
+document.getElementById('elim-retry-btn').addEventListener('click', function() {
+  G.level = 2; G.qi = 0; G.s2 = 0; G.lives = 3; G.qs = Q2;
+  updateHUD(); showScreen('q-screen'); renderQ();
+});
+
+document.getElementById('stay-btn').addEventListener('click', function() { buildCert('citizen'); });
+document.getElementById('return-btn').addEventListener('click', function() { buildCert('explorer'); });
+document.getElementById('l3-report-btn').addEventListener('click', function() { buildCert('participant'); });
+
+document.getElementById('print-btn').addEventListener('click', function() { window.print(); });
+document.getElementById('share-btn').addEventListener('click', function() {
+  var url = window.location.href;
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(url).then(function() { showLinkMsg(); });
+  } else {
+    var t = document.createElement('textarea');
+    t.value = url; document.body.appendChild(t); t.select();
+    document.execCommand('copy'); document.body.removeChild(t);
+    showLinkMsg();
+  }
+});
+document.getElementById('restart-btn').addEventListener('click', function() {
+  G = {player:{},level:1,qi:0,s1:0,s2:0,s3:0,attempts:0,lives:3,retries:0,qs:[],t0:null};
+  document.getElementById('hud').style.display = 'none';
+  ['inp-name','inp-college','inp-id'].forEach(function(id){ document.getElementById(id).value=''; });
+  document.getElementById('inp-year').value = '';
+  showScreen('login-screen');
+});
+
+function showLinkMsg() {
+  var m = document.getElementById('link-msg');
+  m.style.display = 'block';
+  setTimeout(function(){ m.style.display = 'none'; }, 3000);
+}
+
+function renderQ() {
+  updateHUD();
+  var q = G.qs[G.qi];
+  var tot = G.qs.length;
+  document.getElementById('q-prog').style.width = (G.qi / tot * 100) + '%';
+  document.getElementById('q-num').textContent = 'Question ' + (G.qi+1) + ' of ' + tot;
+  document.getElementById('q-ctx').textContent = q.ctx;
+  document.getElementById('q-txt').textContent = q.q;
+  G.attempts = 0;
+  var fb = document.getElementById('q-fb');
+  fb.className = 'feedback-box'; fb.textContent = '';
+  document.getElementById('q-pts').style.display = 'none';
+  document.getElementById('q-btns').innerHTML = '';
+  renderDots();
+  renderOpts(q);
+}
+
+function renderDots() {
+  var max = G.level === 1 ? 3 : G.level === 2 ? 2 : 1;
+  var w = document.getElementById('q-dots'); w.innerHTML = '';
+  for (var i = 0; i < max; i++) {
+    var d = document.createElement('div');
+    d.className = 'attempt-dot'; d.id = 'dot'+i; w.appendChild(d);
+  }
+}
+
+function renderOpts(q) {
+  var w = document.getElementById('q-opts'); w.innerHTML = '';
+  q.opts.forEach(function(o, i) {
+    var el = document.createElement('div');
+    el.className = 'option'; el.id = 'opt'+i;
+    el.innerHTML = '<div class="option-key">'+String.fromCharCode(65+i)+'</div><div>'+o+'</div>';
+    (function(idx){ el.addEventListener('click', function(){ pickOpt(idx); }); })(i);
+    w.appendChild(el);
+  });
+}
+
+function pickOpt(idx) {
+  var q = G.qs[G.qi];
+  var maxA = G.level === 1 ? 3 : G.level === 2 ? 2 : 1;
+  if (G.attempts >= maxA) return;
+  G.attempts++;
+  var dot = document.getElementById('dot' + (G.attempts-1));
+
+  if (idx === q.ans) {
+    document.getElementById('opt'+idx).classList.add('correct');
+    disableOpts();
+    if (dot) dot.className = 'attempt-dot correct-dot';
+    var pts = getPts(G.attempts);
+    addScore(pts);
+    showFB('correct-fb', '✓ Correct! Systems activated!');
+    showPts('+' + pts + ' pts');
+    setTimeout(nextQ, 1600);
+  } else {
+    document.getElementById('opt'+idx).classList.add('wrong');
+    if (dot) dot.className = 'attempt-dot used';
+
+    if (G.level === 2) {
+      if (G.attempts === 1) {
+        showFB('hint', '⚠️ Warning: ' + (q.h1 || 'Think carefully.'));
+      } else {
+        G.lives--;
+        updateHUD();
+        if (G.lives <= 0) {
+          disableOpts();
+          G.retries++;
+          if (G.retries < 2) {
+            document.getElementById('elim-msg').textContent = 'Retry ' + G.retries + ' of 2. You have ' + (2-G.retries) + ' chance(s) left.';
+          } else {
+            document.getElementById('elim-msg').textContent = 'Final retry. This is your last chance.';
+            document.getElementById('elim-retry-btn').textContent = '↺ LAST RETRY';
+          }
+          setTimeout(function(){ showScreen('elim-screen'); }, 800);
+          return;
+        }
+        var p2 = getPts(G.attempts);
+        addScore(p2);
+        showFB('wrong-fb', '💥 Lifeline lost! ' + G.lives + ' remaining.');
+        showPts('+' + p2 + ' pts (partial)');
+        disableOpts();
+        setTimeout(nextQ, 1800);
+        return;
+      }
+    } else if (G.level === 3) {
+      disableOpts();
+      var p3 = 3;
+      addScore(p3);
+      showFB('wrong-fb', '❌ Incorrect. Hint: ' + (q.h1 || 'Review your communication style.'));
+      showPts('+' + p3 + ' pts (partial)');
+      setTimeout(nextQ, 2000);
+      return;
+    } else {
+      // Level 1
+      if (G.attempts >= maxA) {
+        disableOpts();
+        var plast = getPts(G.attempts);
+        addScore(plast);
+        showFB('wrong-fb', '❌ Correct answer: ' + q.opts[q.ans]);
+        showPts('+' + plast + ' pts');
+        setTimeout(nextQ, 2000);
+      } else {
+        var hint = G.attempts === 1 ? q.h1 : q.h2;
+        showFB('hint', '💡 Hint: ' + hint);
+      }
+    }
+  }
+}
+
+function getPts(attempt) {
+  if (G.level === 1) { return [5,3,2,1][attempt-1] || 1; }
+  if (G.level === 2) { return [5,3][attempt-1] || 2; }
+  return attempt === 1 ? 5 : 3;
+}
+
+function addScore(pts) {
+  if (G.level === 1) G.s1 += pts;
+  else if (G.level === 2) G.s2 += pts;
+  else G.s3 += pts;
+}
+
+function disableOpts() {
+  document.querySelectorAll('.option').forEach(function(o){ o.classList.add('disabled'); o.style.pointerEvents='none'; });
+}
+
+function showFB(cls, msg) {
+  var fb = document.getElementById('q-fb');
+  fb.className = 'feedback-box show ' + cls;
+  fb.textContent = msg;
+}
+
+function showPts(msg) {
+  var p = document.getElementById('q-pts');
+  p.style.display = 'block'; p.textContent = msg;
+}
+
+function nextQ() {
+  G.qi++;
+  if (G.qi >= G.qs.length) { endLevel(); return; }
+  renderQ();
+}
+
+function endLevel() {
+  if (G.level === 1) endL1();
+  else if (G.level === 2) endL2();
+  else endL3();
+}
+
+function endL1() {
+  var s = G.s1, pct = Math.round(s/75*100);
+  document.getElementById('l1-etitle').textContent = pct >= 80 ? '🎉 Shelter Secured!' : pct >= 40 ? '⚡ Systems Stabilised' : '⚠️ Minimal Survival';
+  var el = document.getElementById('l1-escore');
+  el.textContent = s + '/75';
+  el.className = 'big-score ' + (pct>=80?'pass':pct>=40?'warn':'fail-c');
+  document.getElementById('l1-ebd').innerHTML =
+    row('Questions answered','15') + row('Your score',s+' / 75') +
+    row('Minimum required','15 pts') + row('Power Points for Level 2',s+' pts') +
+    row('Status', s>=15 ? '✓ PASS' : '✗ FAIL');
+  showScreen('l1-end');
+}
+
+function endL2() {
+  var s = G.s2, pct = Math.round(s/50*100);
+  document.getElementById('l2-etitle').textContent = pct>=80?'🏆 Planet Pass Earned!':pct>=40?'🔑 Gate Cleared':'⚠️ Minimal Clearance';
+  var el = document.getElementById('l2-escore');
+  el.textContent = s + '/50';
+  el.className = 'big-score '+(pct>=80?'pass':pct>=40?'warn':'fail-c');
+  document.getElementById('l2-ebd').innerHTML =
+    row('Level 2 score', s+' / 50') + row('Level 1 Power Points', G.s1+' pts') +
+    row('Combined total', (G.s1+s)+' pts') + row('Status', s>=20?'✓ PASS':'✗ FAIL');
+  showScreen('l2-end');
+}
+
+function endL3() {
+  var s = G.s3, total = G.s1+G.s2+s, pct = Math.round(total/150*100), pass = pct>=85;
+  document.getElementById('l3-etitle').textContent = pass ? '🌍 Welcome, Citizen of Grammaris!' : '📜 Your Expedition Concludes';
+  var el = document.getElementById('l3-escore');
+  el.textContent = total + '/150';
+  el.className = 'big-score '+(pass?'pass':pct>=60?'warn':'fail-c');
+  document.getElementById('l3-ebd').innerHTML =
+    row('Level 1 — The Arrival', G.s1+' / 75') + row('Level 2 — The Trial Gate', G.s2+' / 50') +
+    row('Level 3 — The Social Nexus', s+' / 25') + row('Grand Total', total+' / 150') +
+    row('Overall %', pct+'%') + row('Life Pass (need 85%)', pass?'✓ GRANTED':'✗ DENIED');
+  document.getElementById('l3-choice').style.display = pass ? 'block' : 'none';
+  document.getElementById('l3-report-btn').style.display = pass ? 'none' : 'block';
+  showScreen('l3-end');
+}
+
+function row(k, v) {
+  return '<div class="breakdown-row"><span>'+k+'</span><span>'+v+'</span></div>';
+}
+
+function buildCert(type) {
+  var total = G.s1+G.s2+G.s3, pct = Math.round(total/150*100), pass = pct>=85;
+  document.getElementById('c-seal').textContent = pass ? '🏆' : '📜';
+  document.getElementById('c-title').textContent = pass
+    ? (type==='citizen' ? 'CERTIFICATE OF CITIZENSHIP' : 'CERTIFICATE OF EXCELLENCE')
+    : 'CERTIFICATE OF PARTICIPATION';
+  document.getElementById('c-name').textContent = G.player.name.toUpperCase();
+  document.getElementById('c-body').textContent = pass
+    ? 'has successfully completed the Planet Lingua Language Survival Protocol and demonstrated mastery across all three levels of the Grammaris Communication System. ' +
+      (type==='citizen' ? 'This individual has chosen to remain as an honoured Citizen of Grammaris.' : 'This individual has earned the title of Language Explorer and returns to Earth with the Planet Pass.')
+    : 'has completed the Planet Lingua Language Survival Protocol and demonstrated commendable effort across the three levels of the Grammaris Communication System.';
+  document.getElementById('c-scores').innerHTML =
+    cbox(G.s1,'Level 1') + cbox(G.s2,'Level 2') + cbox(G.s3,'Level 3') + cbox(total,'Total') + cbox(pct+'%','Score');
+  var now = new Date();
+  document.getElementById('c-date').textContent = 'Issued on ' + now.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}) + ' · Grammaris Standard Time';
+  var dur = G.t0 ? Math.round((now - G.t0)/60000) : '—';
+  document.getElementById('c-table').innerHTML =
+    '<thead><tr><th>Field</th><th>Details</th></tr></thead><tbody>' +
+    tr('Name', G.player.name) + tr('Institution', G.player.college) +
+    tr('Student ID', G.player.id) + tr('Year', G.player.year) +
+    tr('Level 1', G.s1+'/75 ' + badge(G.s1>=15)) +
+    tr('Level 2', G.s2+'/50 ' + badge(G.s2>=20)) +
+    tr('Level 3', G.s3+'/25 ' + badge(G.s3>=15)) +
+    tr('Grand Total', total+'/150 ('+pct+'%)') +
+    tr('Life Pass', pass ? '<span class="pass-badge">✓ GRANTED</span>' : '<span class="fail-badge">✗ DENIED</span>') +
+    tr('Outcome', type==='citizen'?'Citizen of Grammaris':type==='explorer'?'Language Explorer':'Participant') +
+    tr('Date', now.toLocaleDateString('en-GB')) +
+    tr('Duration', dur+' minutes') +
+    '</tbody>';
+  showScreen('cert-screen');
+}
+
+function cbox(v,l){ return '<div class="cert-score-box"><div class="val">'+v+'</div><div class="lbl">'+l+'</div></div>'; }
+function tr(k,v){ return '<tr><td>'+k+'</td><td>'+v+'</td></tr>'; }
+function badge(p){ return p ? '<span class="pass-badge">PASS</span>' : '<span class="fail-badge">FAIL</span>'; }
+</script>
+
+<style>
+@media print {
+  body { background: white !important; color: #000 !important; }
+  .hud, .action-btns, .track-section { display: none !important; }
+  #cert-screen { background: white !important; min-height: auto !important; }
+  .certificate { background: #fff !important; border: 2px solid #333 !important; }
+  .cert-name, .cert-title, .cert-org { color: #333 !important; }
+  .cert-body, .cert-subtitle, .cert-date { color: #555 !important; }
+}
+</style>
+</body>
+</html>
